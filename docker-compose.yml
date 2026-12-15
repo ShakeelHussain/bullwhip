@@ -1,0 +1,34 @@
+name: bullwhip
+
+services:
+  app:
+    build: .
+    image: bullwhip:latest
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      HOST_IP: ${HOST_IP:-}
+      HOST_PORT: ${PORT:-3000}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      NGROK_API: ${NGROK_API:-}
+    volumes:
+      - bullwhip-data:/data
+    restart: unless-stopped
+
+  # Optional public tunnel. Enabled by ./start.sh when NGROK_AUTHTOKEN is set,
+  # or manually: docker compose --profile share up
+  ngrok:
+    image: ngrok/ngrok:latest
+    profiles: ["share"]
+    command: ["http", "app:3000", "--log", "stdout"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    ports:
+      - "4040:4040"
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  bullwhip-data:

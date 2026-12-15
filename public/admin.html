@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Juice Simulation · Facilitator</title>
+  <meta name="theme-color" content="#fbf8f1" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧃</text></svg>" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <section id="screen-login" class="narrow hidden">
+    <div class="hero">
+      <div class="logo">🧃</div>
+      <h1>Facilitator console</h1>
+      <p class="muted">Run the simulation, watch the bullwhip form live, then lead a discovery debrief.</p>
+    </div>
+    <div class="card">
+      <form id="login-form" class="col">
+        <div>
+          <label for="login-pass">Admin password</label>
+          <input id="login-pass" type="password" autocomplete="current-password" required />
+          <p class="tiny muted" style="margin-top:.4rem">It's printed in the server logs at startup, or set with <span class="mono">ADMIN_PASSWORD</span>.</p>
+        </div>
+        <button class="primary big block">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONSOLE -->
+  <section id="screen-console" class="hidden">
+    <div class="topbar"><div class="wrap row between">
+      <div class="brand"><span class="logo">🧃</span><div>The Juice Simulation<small>Facilitator console</small></div></div>
+      <div class="row"><span class="dot" id="conn-dot"></span><button class="primary" id="new-session">＋ New session</button><button class="ghost sm" id="logout">Sign out</button></div>
+    </div></div>
+    <div class="wrap layout">
+      <aside class="side">
+        <div class="tiny muted" style="margin:.2rem 0 .5rem;font-weight:700;letter-spacing:.08em">SESSIONS</div>
+        <div id="session-list"></div>
+      </aside>
+      <main id="main">
+        <div id="empty" class="card center" style="padding:3rem 1rem">
+          <div style="font-size:3rem">🧃</div>
+          <h2>Create your first session</h2>
+          <p class="muted">A session is one game room. Players join with its code or QR, and you can run several rounds in it.</p>
+          <button class="primary big" id="new-session-2">＋ New session</button>
+        </div>
+
+        <div id="game" class="hidden col">
+          <div class="card">
+            <div class="row between">
+              <div>
+                <div class="row" style="gap:.5rem"><h2 id="g-title" style="margin:0">Session</h2><span class="badge" id="g-status">lobby</span><span class="badge" id="g-round"></span></div>
+                <div class="small muted" id="g-sub"></div>
+              </div>
+              <div class="center"><div class="tiny muted">JOIN CODE</div><div class="code-big" id="g-code">-----</div></div>
+            </div>
+            <div class="row" style="margin-top:.8rem" id="controls">
+              <button id="ctl-intro">📽️ Present intro</button>
+              <button class="primary" data-act="start">▶ Start simulation</button>
+              <button data-act="pause">⏸ Pause</button>
+              <button class="primary" data-act="resume">▶ Resume</button>
+              <button data-act="forceAll" title="Fill in missing orders (pass-through) and move to the next week">⏭ Advance week</button>
+              <button class="violet" data-act="end">🏁 End simulation</button>
+              <button class="primary" id="ctl-deck">🎬 Present debrief</button>
+              <button data-act="reset" title="Keep players and seats, run the simulation again">🔁 Run again</button>
+              <span class="grow"></span>
+              <a class="btn sm ghost" id="export" href="#">⬇ CSV</a>
+              <button class="danger sm" data-act="delete">Delete</button>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="setup">⚙️ Setup & invite</button>
+            <button class="tab" data-tab="live">📡 Live</button>
+            <button class="tab" data-tab="analytics">📊 Analytics</button>
+            <button class="tab" data-tab="debrief">🎓 Debrief</button>
+          </div>
+
+          <!-- SETUP -->
+          <div id="tab-setup" class="col">
+            <div class="grid two">
+              <div class="card">
+                <h3>📲 Invite players</h3>
+                <div class="row" style="align-items:flex-start;gap:1rem">
+                  <div class="qr" id="qr"></div>
+                  <div class="col grow" style="gap:.4rem;min-width:200px">
+                    <label>Join link</label>
+                    <div class="row"><input id="join-url" readonly class="mono small grow" /><button class="sm" id="copy-url">Copy</button></div>
+                    <div class="small" id="share-info"></div>
+                    <div class="row" style="gap:.4rem"><button class="sm primary" id="open-intro">📽️ Present intro deck</button><button class="sm ghost" id="present">🖥️ Join screen only</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="row between"><h3>🪑 Seats <span class="small muted" id="seat-count"></span></h3>
+                  <div class="row"><select id="fill-strategy" class="sm" style="width:auto"><option value="systems">🤖 systems bot</option><option value="panic">😱 panic bot</option><option value="passthrough">➡️ pass-through bot</option></select><button class="sm" id="fill-bots">Fill empty seats</button><button class="sm ghost" id="clear-bots">Clear bots</button></div>
+                </div>
+                <div id="seat-overview" class="small"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row between"><h3>⚙️ Simulation settings</h3><span class="small muted" id="settings-lock"></span></div>
+              <div class="row" style="margin-bottom:.8rem"><span class="small muted">Presets:</span>
+                <button class="sm" data-preset="book">📗 Book version (3 roles)</button>
+                <button class="sm" data-preset="mit">🏭 MIT board game (4 roles)</button>
+                <button class="sm" data-preset="quick">⚡ Quick (20 wks, 45s timer)</button>
+                <button class="sm" data-preset="transparent">🔍 Transparency round</button>
+              </div>
+              <form id="cfg" class="col">
+                <div class="fields">
+                  <div><label>Session title</label><input name="title" /></div>
+                  <div><label>Theme</label><select name="themeId"></select></div>
+                  <div id="rc-wrap"><label>Roles in the chain</label><select name="roleCount"><option value="3">3: Retailer, Wholesaler, Factory (as in the book)</option><option value="4">4: adds the Distributor (MIT board game)</option></select></div>
+                  <div><label>Weeks</label><input name="weeks" type="number" min="5" max="100" /></div>
+                </div>
+                <div id="custom-wrap" class="fields hidden">
+                  <div><label>Chain name</label><input name="ct.name" placeholder="e.g. Coffee supply" /></div>
+                  <div><label>Unit</label><input name="ct.unit" placeholder="e.g. candidates" /></div>
+                  <div><label>End customer</label><input name="ct.customer" placeholder="e.g. Cafés" /></div>
+                  <div style="grid-column:1/-1"><label>Roles, customer-facing first (comma separated, 2–6)</label><input name="ct.roles" placeholder="Café, Roaster, Importer, Farm" /></div>
+                </div>
+                <details open>
+                  <summary class="small">⏱️ Delays, timing & hands-on</summary>
+                  <div class="fields" style="margin-top:.6rem">
+                    <div><label>Order delay (wks)</label><input name="orderDelay" type="number" min="1" max="6" /></div>
+                    <div><label>Shipping delay (wks)</label><input name="shippingDelay" type="number" min="1" max="6" /></div>
+                    <div><label>Production delay (wks)</label><input name="productionDelay" type="number" min="1" max="6" /></div>
+                    <div><label>Factory production request</label><select name="productionRequestDelay"><option value="0">None (book)</option><option value="1">1 week (MIT board)</option><option value="2">2 weeks</option></select></div>
+                    <div><label>Round timer (sec, 0 = off)</label><input name="roundSeconds" type="number" min="0" max="3600" /></div>
+                    <div><label>Hands-on weeks</label><select name="handsOnWeeks"><option value="0">Off: weeks play automatically</option><option value="3">First 3 weeks</option><option value="4">First 4 weeks</option><option value="6">First 6 weeks</option><option value="100">Every week</option></select></div>
+                  </div>
+                </details>
+                <details>
+                  <summary class="small">💸 Economics & starting state</summary>
+                  <div class="fields" style="margin-top:.6rem">
+                    <div><label>Starting inventory</label><input name="initialInventory" type="number" min="0" /></div>
+                    <div><label>Starting flow / week</label><input name="initialFlow" type="number" min="0" /></div>
+                    <div><label>Holding cost / unit</label><input name="holdingCost" type="number" step="0.1" min="0" /></div>
+                    <div><label>Backlog cost / unit</label><input name="backlogCost" type="number" step="0.1" min="0" /></div>
+                    <div><label>Max order</label><input name="maxOrder" type="number" min="1" /></div>
+                  </div>
+                </details>
+                <details open>
+                  <summary class="small">📈 Customer demand (hidden from players)</summary>
+                  <div class="fields" style="margin-top:.6rem">
+                    <div><label>Pattern</label><select name="d.pattern">
+                      <option value="step">Step (classic)</option><option value="spike">Spike / campaign</option><option value="seasonal">Seasonal wave</option>
+                      <option value="random">Random noise</option><option value="growth">Steady growth</option><option value="custom">Custom list</option></select></div>
+                    <div data-p="step spike seasonal random growth"><label>Base</label><input name="d.base" type="number" min="0" /></div>
+                    <div data-p="step"><label>Step to</label><input name="d.stepTo" type="number" min="0" /></div>
+                    <div data-p="step growth"><label>From week</label><input name="d.stepWeek" type="number" min="1" /></div>
+                    <div data-p="spike"><label>Spike week</label><input name="d.spikeWeek" type="number" min="1" /></div>
+                    <div data-p="spike"><label>Spike size</label><input name="d.spikeSize" type="number" min="0" /></div>
+                    <div data-p="spike"><label>Spike length</label><input name="d.spikeLength" type="number" min="1" /></div>
+                    <div data-p="seasonal"><label>Amplitude</label><input name="d.amplitude" type="number" step="0.5" /></div>
+                    <div data-p="seasonal"><label>Period (wks)</label><input name="d.period" type="number" min="2" /></div>
+                    <div data-p="random"><label>Noise ±</label><input name="d.noise" type="number" step="0.5" min="0" /></div>
+                    <div data-p="growth"><label>Growth / wk</label><input name="d.growth" type="number" step="0.1" /></div>
+                    <div data-p="random"><label>Seed</label><input name="d.seed" type="number" min="0" /></div>
+                    <div data-p="custom" style="grid-column:1/-1"><label>Weekly demand (comma separated)</label><input name="d.custom" placeholder="4,4,4,4,8,8,12,8,8" /></div>
+                  </div>
+                  <div id="demand-preview" style="margin-top:.6rem"></div>
+                </details>
+                <div class="card flat">
+                  <h3>🧪 Teaching levers</h3>
+                  <p class="small muted">Run round 1 "blind" (the classic game), then switch these on for round 2 and compare.</p>
+                  <label class="check"><input type="checkbox" name="showSupplyLine" /> Show players their <b>&nbsp;supply line</b>&nbsp;(on order, not yet received)</label>
+                  <label class="check"><input type="checkbox" name="shareDemand" /> <b>Share real customer demand</b>&nbsp;with every role</label>
+                  <label class="check"><input type="checkbox" name="showWeekCount" /> Tell players how many weeks there are (classic hides this to avoid end-game effects)</label>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- LIVE -->
+          <div id="tab-live" class="col hidden">
+            <div class="grid four" id="live-stats"></div>
+            <div class="grid two" id="team-cards"></div>
+            <div class="grid two">
+              <div class="card"><h3>👥 Players</h3><div id="player-list" class="small"></div></div>
+              <div class="card"><h3>📝 Activity</h3><div id="events" class="small table-scroll"></div></div>
+            </div>
+          </div>
+
+          <!-- ANALYTICS -->
+          <div id="tab-analytics" class="col hidden">
+            <div class="card">
+              <div class="row between"><h3>🌊 The bullwhip: orders by role vs. real demand</h3><select id="an-team" class="hidden" style="width:auto"></select></div>
+              <div id="an-orders"></div>
+            </div>
+            <div class="grid two">
+              <div class="card"><h3>📦 Net inventory (inventory − backlog)</h3><div id="an-net"></div></div>
+              <div class="card"><h3>💸 Cost by role</h3><p class="small muted">Storage plus backorder costs. Nobody escapes the bullwhip.</p><div id="an-board"></div></div>
+            </div>
+            <div class="card">
+              <h3>🎚️ Amplification matrix</h3>
+              <p class="small muted">Standard deviation of each role's orders ÷ standard deviation of real shopper demand. Above 1× means the role amplified the signal. Watch it grow upstream.</p>
+              <div id="an-amp" style="overflow-x:auto"></div>
+            </div>
+            <div class="card">
+              <div class="row between"><h3>🤖 Benchmark: the same demand, played by bots</h3><button class="sm" id="run-sim">Run benchmark</button></div>
+              <p class="small muted">Shows what a simple policy would have cost under exactly the same conditions. <b>Panic</b> chases the gap and ignores what's on order (typical human play). <b>Systems</b> accounts for the supply line. <b>Pass-through</b> just forwards demand.</p>
+              <div id="sim-out"></div>
+            </div>
+            <div class="card hidden" id="rounds-card">
+              <h3>🔁 Rounds compared</h3>
+              <div id="rounds"></div>
+            </div>
+          </div>
+
+          <!-- DEBRIEF -->
+          <div id="tab-debrief" class="col hidden">
+            <div class="card deck-launch">
+              <div class="deck-launch-in">
+                <div>
+                  <h2 style="margin-top:0">🎬 Discovery debrief</h2>
+                  <p class="muted" style="margin:.2rem 0 0">Nine concepts from <i>The Fifth Discipline</i>, each asked as a one-line question. Let the team answer first, then reveal <b>what happened</b> in your own data and <b>why</b>, with the idea from the book. Players' phones show the current question.</p>
+                </div>
+                <div class="deck-launch-btns">
+                  <button class="primary big" id="open-deck">▶ Present the deck</button>
+                  <button class="ghost sm" id="release-results">🔒 Share personal results with players</button>
+                </div>
+              </div>
+              <div class="small muted" id="deck-note" style="margin-top:.6rem"></div>
+              <ol class="deck-outline" id="deck-outline"></ol>
+            </div>
+            <div class="card">
+              <h2>🎓 Running the debrief</h2>
+              <p class="muted">A suggested 40-minute flow, based on Peter Senge's account of the Beer Game in <i>The Fifth Discipline</i> (Chapter 3: "Prisoners of the System, or Prisoners of Our Own Thinking?").</p>
+              <ol class="clean">
+                <li><b>End the simulation.</b> Players' screens switch to "eyes on the big screen". Their personal results stay hidden so nothing is spoiled. Real demand was <span id="db-demand" class="mono"></span>.</li>
+                <li><b>Feelings first (5 min).</b> "How did it feel?" Expect frustration and blame. Name it: the enemy felt like it was "out there".</li>
+                <li><b>Present the deck (25 min).</b> For each concept: read the question, let the team discuss, then press → to reveal what happened, and → again for why.</li>
+                <li><b>Share results (5 min).</b> Click <b>Share personal results</b> so everyone can explore their own seat on their phone.</li>
+                <li><b>Run it again (optional).</b> Apply the <b>🔍 Transparency round</b> preset, click <b>🔁 Run again</b>, and compare the runs in Analytics.</li>
+              </ol>
+            </div>
+            <div class="grid two">
+              <div class="card">
+                <h3>📚 Senge's three lessons</h3>
+                <ol class="clean small">
+                  <li><b>Structure influences behaviour.</b> Different people in the same system produce similar results. Look for the cause in the system before blaming individuals.</li>
+                  <li><b>Structure in human systems is subtle.</b> It's not the org chart. It's the delays, information flows and decision rules, and from any one seat they're invisible.</li>
+                  <li><b>Leverage often comes from new ways of thinking.</b> Players fail to see how their own orders create the instability that later hits them. Simply remembering what's already on order calms the whole chain.</li>
+                </ol>
+                <h3 style="margin-top:1rem">🧠 Learning disabilities on display</h3>
+                <ul class="clean small">
+                  <li><b>"I am my position"</b>: optimising your own desk, blind to the chain.</li>
+                  <li><b>"The enemy is out there"</b>: blaming upstream or downstream.</li>
+                  <li><b>The illusion of taking charge</b>: aggressive ordering feels proactive and makes it worse.</li>
+                  <li><b>Fixation on events</b>: reacting to this week's number rather than the pattern.</li>
+                  <li><b>The delusion of learning from experience</b>: consequences arrive too late to connect to their cause.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>🪜 Levels of explanation</h3>
+                <div class="ladder small">
+                  <div class="lv"><b>Events</b><span>"We ran out this week." → <i>reactive</i>: order more, now.</span></div>
+                  <div class="lv"><b>Patterns</b><span>"Shortages, then gluts, every 15 weeks." → <i>responsive</i>: anticipate the trend.</span></div>
+                  <div class="lv"><b>Structure</b><span>"Delays plus ignoring the supply line create the oscillation." → <i>generative</i>: change the rules, information and delays.</span></div>
+                </div>
+                <h3 style="margin-top:1rem">🍊 What happened in the juice chain</h3>
+                <table class="small">
+                  <thead><tr><th>In the game</th><th style="text-align:left">What it means</th></tr></thead>
+                  <tbody>
+                    <tr><td>Demand step</td><td style="text-align:left">Shoppers bought 4 cases a week, then 8, and it stayed at 8. That was the only change.</td></tr>
+                    <tr><td>Order + shipping delay</td><td style="text-align:left">About four weeks between placing an order and receiving it</td></tr>
+                    <tr><td>Panic ordering</td><td style="text-align:left">Ordering far more to "catch up", then again, because nothing seems to arrive</td></tr>
+                    <tr><td>Ignoring the supply line</td><td style="text-align:left">Forgetting the cases already ordered and on their way</td></tr>
+                    <tr><td>The glut</td><td style="text-align:left">All those orders arrive at once; stock piles up and orders drop to zero</td></tr>
+                    <tr><td>Amplification</td><td style="text-align:left">Each step upstream swings harder; the factory sees the wildest swings</td></tr>
+                    <tr><td>Sharing demand</td><td style="text-align:left">When everyone sees real shopper sales, the chain calms down</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <h3>💬 Discussion prompts</h3>
+              <ul class="clean">
+                <li>What did you assume about shopper demand, and what was that assumption based on?</li>
+                <li>Which delay hurt you most? Which delays in your real work do you never measure?</li>
+                <li>What information would have changed your decisions? Who in your organisation has it?</li>
+                <li>Where did you "fix" a short-term problem in a way that created a bigger one later?</li>
+                <li>What one agreement between neighbouring roles would have dampened the bullwhip?</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- DEBRIEF DECK (presenter) -->
+  <div id="deck" class="deck hidden" role="dialog" aria-label="Debrief deck">
+    <header class="deck-top">
+      <span class="logo" style="width:40px;height:40px">🧃</span>
+      <div class="deck-kicker" id="deck-kicker"></div>
+      <div class="deck-steps" id="deck-steps"></div>
+      <div class="deck-count" id="deck-count"></div>
+      <button class="ghost sm" id="deck-close" title="Close (Esc)">✕</button>
+    </header>
+    <main class="deck-stage" id="deck-stage">
+      <h1 class="deck-q" id="deck-q"></h1>
+      <div class="deck-hint" id="deck-hint"></div>
+      <div class="deck-body" id="deck-body"></div>
+    </main>
+    <footer class="deck-bottom">
+      <button class="ghost" id="deck-prev" title="Back (←)">←</button>
+      <button class="primary" id="deck-next" title="Next (→ or Space)">Reveal →</button>
+      <div class="deck-dots" id="deck-dots"></div>
+      <span class="small muted" id="deck-phones"></span>
+      <button class="ghost sm" id="deck-release"></button>
+      <button class="ghost sm" id="deck-fs" title="Full screen (F)">⛶</button>
+    </footer>
+  </div>
+
+  <!-- PRESENT MODE -->
+  <div id="present-overlay" class="hidden" style="position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;padding:2rem;text-align:center">
+    <div class="brand" style="font-size:1.5rem"><span class="logo">🧃</span> The Juice Simulation</div>
+    <div class="muted" style="font-size:1.3rem">Scan or visit to join</div>
+    <div class="qr" id="present-qr" style="width:min(56vh,420px);height:min(56vh,420px)"></div>
+    <div class="mono" style="font-size:1.4rem" id="present-url"></div>
+    <div><span class="muted">Join code</span><div class="code-big" style="font-size:4rem" id="present-code"></div></div>
+    <div class="muted" id="present-count"></div>
+    <button class="ghost" id="present-close">Close (Esc)</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

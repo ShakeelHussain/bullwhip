@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>The Juice Simulation · Player</title>
+  <meta name="theme-color" content="#fbf8f1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧃</text></svg>" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/player.css" />
+</head>
+<body class="player">
+  <div id="fx-layer"></div>
+
+  <!-- ============ JOIN ============ -->
+  <section id="screen-join" class="narrow hidden">
+    <div class="join-hero">
+      <div class="whip" aria-hidden="true">
+        <span style="--a:2px">🛒</span><i>◂</i>
+        <span style="--a:5px;animation-delay:-.15s">🏪</span><i>◂</i>
+        <span style="--a:10px;animation-delay:-.3s">📦</span><i>◂</i>
+        <span style="--a:18px;animation-delay:-.45s">🚚</span><i>◂</i>
+        <span style="--a:28px;animation-delay:-.6s">🍊</span>
+      </div>
+      <h1>The <span>Juice</span> Simulation</h1>
+      <p class="muted">Shoppers want a little more juice. By the time the message reaches the factory, it's a tidal wave.<br />Can your team keep the chain calm?</p>
+    </div>
+    <div class="card glass">
+      <form id="join-form" class="col" autocomplete="off">
+        <div>
+          <label for="join-code">Join code</label>
+          <input id="join-code" class="code-input" maxlength="5" placeholder="•••••" required autocapitalize="characters" />
+          <div id="join-peek" class="small muted center" style="margin-top:.4rem;min-height:1.2em"></div>
+        </div>
+        <div>
+          <label>Pick your avatar</label>
+          <div class="avatar-grid" id="join-avatars"></div>
+        </div>
+        <div>
+          <label for="join-name">Your name</label>
+          <input id="join-name" maxlength="30" placeholder="How your team will see you" required />
+        </div>
+        <button class="primary big block" type="submit">Let's play →</button>
+      </form>
+    </div>
+    <p class="center small muted" style="margin-top:1rem">Facilitating? <a href="/admin">Open the facilitator console</a></p>
+  </section>
+
+  <!-- ============ LOBBY ============ -->
+  <section id="screen-lobby" class="hidden">
+    <header class="hud"><div class="in">
+      <div class="who"><span class="logo" style="width:36px;height:36px">🧃</span><div><b class="lobby-title">The Juice Simulation</b><small class="lobby-theme"></small></div></div>
+      <span class="badge lobby" id="lobby-status">Lobby</span>
+      <button class="iconbtn ghost sound-toggle" title="Sound on/off">🔊</button>
+      <span class="dot conn" title="connection"></span>
+    </div></header>
+    <div class="lobby-grid">
+      <div class="card glass intro-live hidden" id="lobby-intro">
+        <div class="il-top"><span class="il-live">📽️ On the big screen</span><span class="tiny muted" id="li-count"></span></div>
+        <div class="follow-kicker" id="li-kicker"></div>
+        <div class="il-q" id="li-q"></div>
+        <div id="li-you"></div>
+      </div>
+      <div class="col" style="gap:1rem">
+        <div class="card me-card glass">
+          <div class="av big-av" id="me-av" title="Change avatar">🦊<span class="edit">✎</span></div>
+          <h2 style="margin:0" id="me-name"></h2>
+          <div id="me-seat"></div>
+        </div>
+        <div class="card tut glass" id="tut">
+          <div class="row between" style="margin-bottom:.3rem"><span class="tiny muted" style="font-weight:800;letter-spacing:.12em">HOW TO PLAY</span><span class="tiny muted" id="tut-count"></span></div>
+          <div style="overflow:hidden;border-radius:12px"><div class="slides" id="tut-slides"></div></div>
+          <div class="nav"><button class="sm ghost" id="tut-prev">← Back</button><div class="dots" id="tut-dots"></div><button class="sm" id="tut-next">Next →</button></div>
+        </div>
+      </div>
+      <div class="col" style="gap:1rem">
+        <div class="card glass">
+          <div class="row between"><h3 style="margin:0">🪑 Choose your role</h3><button class="sm primary" id="auto-seat">🎲 Place me</button></div>
+          <p class="small muted" style="margin:.3rem 0 .6rem">Together you run one supply chain, one link each. Tap an open seat.</p>
+          <div id="seat-list" class="col" style="gap:.7rem"></div>
+        </div>
+        <div class="card glass hidden" id="lobby-emotes">
+          <div class="emote-label" style="padding:0 0 .3rem">Say hi to your chain</div>
+          <div class="emotes" style="padding:0"></div>
+        </div>
+        <button class="ghost sm" id="leave-game" style="align-self:flex-start">Leave session</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="hidden">
+    <header class="hud"><div class="in">
+      <div class="who">
+        <div class="av" id="h-av">🦊<span class="rb" id="h-role-ic">🧭</span></div>
+        <div style="min-width:0"><b id="h-role">Role</b><small id="h-team">Team</small></div>
+      </div>
+      <div class="weekpill"><small>WEEK</small><b id="h-week">1</b></div>
+      <div class="ring hidden" id="h-ring" title="Time left this week">
+        <svg width="42" height="42"><circle cx="21" cy="21" r="17" fill="none" stroke="#1f2a52" stroke-width="4"/><circle class="fg" cx="21" cy="21" r="17" fill="none" stroke="#5eead4" stroke-width="4" stroke-linecap="round" stroke-dasharray="106.8" stroke-dashoffset="0"/></svg>
+        <div class="t" id="h-time">--</div>
+      </div>
+      <div class="coin" id="h-coin" title="Your total cost so far (lower is better)">💰 <span id="h-cost">0</span></div>
+      <button class="iconbtn ghost sound-toggle" title="Sound on/off">🔊</button>
+      <span class="dot conn" title="connection"></span>
+    </div></header>
+
+    <main class="play-main">
+      <div class="colL">
+        <div class="card glass" style="padding:.4rem .6rem .6rem">
+          <div class="track" id="track"></div>
+          <div class="track-legend"><span><b>◂ ◂</b> <span id="lg-goods">goods flow downstream</span></span><span>orders flow upstream <b class="o">▸ ▸</b></span></div>
+        </div>
+
+        <div class="card scene" id="scene">
+          <div class="scene-grid">
+            <div class="lane lane-out"><span class="lbl" id="lane-out-lbl">to</span><span class="ticket-fly" id="ticket">📨</span><span class="truck" id="truck-out">🚚</span><span class="lbl b">out</span></div>
+            <div class="wh">
+              <div class="wh-head inv"><span id="lbl-inv">Inventory</span><b id="inv-num">0</b></div>
+              <div class="crates" id="crates"></div>
+              <div class="wh-head bl" id="bl-head"><span id="lbl-bl">Backlog</span><b id="bl-num">0</b></div>
+              <div class="ious" id="ious"></div>
+              <button class="skip ghost hidden" id="skip">Skip ⏭</button>
+            </div>
+            <div class="lane lane-in"><span class="lbl" id="lane-in-lbl">from</span><span class="truck" id="truck-in">🚛</span><span class="lbl b">in</span></div>
+          </div>
+          <div class="facts" id="facts"></div>
+          <div class="moves hidden" id="moves"><span>🚛 Unload</span><span>📨 Read</span><span>📦 Ship</span><span>📝 Order</span></div>
+          <div id="banner-slot"></div>
+        </div>
+
+        <div class="card glass mood" id="mood">
+          <div class="face" id="mood-face">😌</div>
+          <div class="txt"><b id="mood-title">All calm</b><span id="mood-sub"></span>
+            <div class="gauge"><div class="needle" id="mood-needle" style="left:50%"></div></div>
+            <div class="gauge-l"><span>Running short</span><span>Sweet spot</span><span>Overstocked</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="colR">
+        <div class="card glass order" id="order">
+          <div id="order-open">
+            <div class="kicker" id="o-kicker">⚡ Your move</div>
+            <h3 id="o-title">Request from upstream</h3>
+            <div class="small muted" id="o-sub"></div>
+            <div class="qtyrow">
+              <button type="button" id="o-minus" aria-label="decrease">−</button>
+              <input id="o-qty" class="qty" type="number" inputmode="numeric" min="0" step="1" value="4" aria-label="order quantity" />
+              <button type="button" id="o-plus" aria-label="increase">+</button>
+            </div>
+            <div class="qty-unit" id="o-unit">features</div>
+            <div class="slider-wrap" id="o-slider-wrap"><input type="range" id="o-slider" min="0" max="40" step="1" value="4" aria-label="order slider" /></div>
+            <div class="chips" id="o-chips"></div>
+            <button class="lockbtn" id="o-lock">🔒 Lock it in</button>
+            <div class="hint" id="o-hint"></div>
+          </div>
+          <div id="order-locked" class="locked hidden">
+            <div class="stamp"><small>LOCKED</small><b id="o-locked-qty">0</b></div>
+            <div class="waitrow" id="o-waitrow"></div>
+            <div class="small muted" id="o-waiting">Waiting for teammates…</div>
+            <button class="sm ghost" id="o-change" style="margin-top:.5rem">✏️ Change my order</button>
+          </div>
+          <div class="slip-stage hidden" id="slip-stage"></div>
+          <div class="moves-note" id="moves-note">🙌 Do your moves on the left first</div>
+          <div class="paused-veil hidden" id="paused-veil"><div><div style="font-size:2.6rem">⏸️</div><b>Paused by the facilitator</b><div class="small muted">Take a breath. The chain is frozen.</div></div></div>
+        </div>
+
+        <div class="card glass" style="padding:0">
+          <div class="emote-label">React to your team (no numbers!)</div>
+          <div class="emotes" id="emotes"></div>
+        </div>
+
+        <details class="card glass" id="insights">
+          <summary>📈 My history & ledger</summary>
+          <div id="p-chart" style="margin-top:.7rem"></div>
+          <div class="table-scroll" style="margin-top:.6rem"><table id="p-ledger"></table></div>
+        </details>
+      </div>
+    </main>
+  </section>
+
+  <!-- ============ DEBRIEF ============ -->
+  <!-- FOLLOW THE DEBRIEF -->
+  <section id="screen-follow" class="hidden">
+    <header class="hud"><div class="in">
+      <div class="who"><span class="logo" style="width:36px;height:36px">🧃</span><div><b>Debrief</b><small id="f-sub"></small></div></div>
+      <span class="badge finished">Simulation complete</span>
+    </div></header>
+    <div class="wrap col follow">
+      <div class="follow-top"><div class="follow-eyes">👀</div><b>Eyes on the big screen</b><span class="muted small">Your phone follows the facilitator's questions.</span></div>
+      <div class="card glass follow-card" id="f-card">
+        <div class="follow-kicker" id="f-kicker"></div>
+        <h1 class="follow-q" id="f-q"></h1>
+        <p class="muted" id="f-hint"></p>
+        <div class="follow-steps" id="f-steps"></div>
+      </div>
+      <p class="center small muted" id="f-status"></p>
+      <div class="dots" id="f-dots" style="justify-content:center"></div>
+    </div>
+  </section>
+
+  <section id="screen-done" class="hidden">
+    <header class="hud"><div class="in">
+      <div class="who"><span class="logo" style="width:36px;height:36px">🧃</span><div><b>Debrief</b><small id="d-hud-sub"></small></div></div>
+      <span class="badge finished">Complete</span>
+    </div></header>
+    <div class="wrap col">
+      <div class="card glass done-hero">
+        <div class="medal" id="d-medal">🏅</div>
+        <h1 id="d-title" style="margin:.3rem 0 .2rem">Your results</h1>
+        <p class="muted" id="d-sub"></p>
+        <div class="grid four" style="max-width:780px;margin:1rem auto 0" id="d-stats"></div>
+      </div>
+      <div class="card glass">
+        <h2>🏅 Your badges</h2>
+        <div class="awards" id="d-awards"></div>
+      </div>
+      <div class="card glass">
+        <h2>🔍 The reveal: what shoppers actually wanted</h2>
+        <p class="muted">The dashed line is real shopper demand. Every other line is what each role ordered. The swings grow the further you are from the customer: that's the <b>bullwhip effect</b>.</p>
+        <div id="d-chart"></div>
+      </div>
+      <div class="grid two">
+        <div class="card glass"><h3>📦 Inventory (+) and backlog (−) by role</h3><div id="d-net"></div></div>
+        <div class="card glass"><h3>🎚️ Amplification by role</h3><p class="small muted">How much more each role's orders swung than real demand (1× = no amplification).</p><div id="d-amp"></div></div>
+      </div>
+      <div class="card glass">
+        <h2>💬 Questions to keep thinking about</h2>
+        <div class="qcards" id="d-questions"></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/play.js"></script>
+</body>
+</html>
