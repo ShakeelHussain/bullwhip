@@ -14,8 +14,8 @@ const E = require('./engine');
 
 const BOOK = 'Peter Senge, The Fifth Discipline';
 const STEP_LABELS = ['Question', 'What happened', 'Why'];
-const ROLE_COLORS = ['#f97316', '#22a55a', '#0ea5e9', '#a855f7', '#e11d48', '#eab308'];
-const INK = '#1e2b24';
+const ROLE_COLORS = ['#1d9bf0', '#22a55a', '#f59e0b', '#a855f7', '#e11d48', '#14b8a6'];
+const INK = '#14171a';
 
 const sum = (a) => a.reduce((s, x) => s + x, 0);
 const r1 = (n) => Math.round(n * 10) / 10;

@@ -97,7 +97,7 @@ app.get('/api/share', async (req, res) => {
   const lan = lanUrls();
   const best = ng || lan[0];
   const joinUrl = `${best}/${code ? `?code=${code}` : ''}`;
-  const qr = await QRCode.toString(joinUrl, { type: 'svg', margin: 1, color: { dark: '#0b1020', light: '#ffffff' } });
+  const qr = await QRCode.toString(joinUrl, { type: 'svg', margin: 1, color: { dark: '#14171a', light: '#ffffff' } });
   res.json({ ngrokUrl: ng, lanUrls: lan, joinUrl, qr, ngrokConfigured: !!NGROK_API });
 });
 

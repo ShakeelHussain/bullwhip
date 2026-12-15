@@ -5,7 +5,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (n, d = 0) => (n == null || Number.isNaN(n) ? '–' : Number(n).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d }));
   const money = (n) => (n == null ? '–' : Number(n).toLocaleString(undefined, { maximumFractionDigits: 1 }));
-  const COLORS = ['#f97316', '#22a55a', '#0ea5e9', '#e11d48', '#a855f7', '#eab308', '#14b8a6', '#ec4899'];
+  const COLORS = ['#1d9bf0', '#22a55a', '#f59e0b', '#e11d48', '#a855f7', '#14b8a6', '#ec4899', '#64748b'];
 
   function toast(msg, err = false) {
     let w = $('.toast-wrap');
@@ -49,8 +49,8 @@
     const Y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
     const xEvery = Math.max(1, Math.ceil(n / 12));
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
-    for (const v of yTicks) svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? '#cfc6b2' : '#efe9dc'}" stroke-width="1"/><text x="${P.l - 6}" y="${Y(v) + 4}" fill="#8a958c" font-size="10" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
-    for (let i = 0; i < n; i += xEvery) svg += `<text x="${X(i)}" y="${H - 8}" fill="#8a958c" font-size="10" text-anchor="middle">${i + x0}</text>`;
+    for (const v of yTicks) svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? '#bccad5' : '#e6ecf0'}" stroke-width="1"/><text x="${P.l - 6}" y="${Y(v) + 4}" fill="#8899a6" font-size="10" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
+    for (let i = 0; i < n; i += xEvery) svg += `<text x="${X(i)}" y="${H - 8}" fill="#8899a6" font-size="10" text-anchor="middle">${i + x0}</text>`;
     for (const m of opts.markers || []) {
       const i = m.x - x0; if (i < 0 || i >= n) continue;
       svg += `<line x1="${X(i)}" x2="${X(i)}" y1="${P.t}" y2="${H - P.b}" stroke="#d97706" stroke-dasharray="3 4" opacity=".6"/><text x="${X(i) + 4}" y="${P.t + 10}" fill="#d97706" font-size="10">${esc(m.label)}</text>`;
@@ -65,7 +65,7 @@
       }
       svg += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${s.width || 2.2}" stroke-linejoin="round" stroke-linecap="round" ${s.dashed ? 'stroke-dasharray="6 5"' : ''} vector-effect="non-scaling-stroke"/>`;
     });
-    svg += `<line class="hair" x1="0" x2="0" y1="${P.t}" y2="${H - P.b}" stroke="#8a958c" opacity="0" stroke-dasharray="2 3"/>`;
+    svg += `<line class="hair" x1="0" x2="0" y1="${P.t}" y2="${H - P.b}" stroke="#8899a6" opacity="0" stroke-dasharray="2 3"/>`;
     svg += `<rect class="hit" x="${P.l}" y="${P.t}" width="${W - P.l - P.r}" height="${H - P.t - P.b}" fill="transparent"/></svg>`;
     const legend = series.map((s, si) => `<span><i style="background:${s.color || COLORS[si % COLORS.length]}"></i>${esc(s.name)}</span>`).join('');
     el.innerHTML = svg + `<div class="legend">${legend}</div><div class="tip hidden"></div>`;

@@ -832,10 +832,10 @@
     lineChart($('#p-chart'), {
       height: 220, empty: 'Your history appears after week 1.',
       series: [
-        { name: T('inventory'), values: h.map((x) => x.inventory), color: '#f97316', area: true },
+        { name: T('inventory'), values: h.map((x) => x.inventory), color: '#1d9bf0', area: true },
         { name: T('backlog'), values: h.map((x) => x.backlog), color: '#e11d48', area: true },
         { name: 'You ordered', values: h.map((x) => x.order), color: '#22a55a' },
-        { name: T('incomingOrder'), values: h.map((x) => x.incoming), color: '#0ea5e9', dashed: true },
+        { name: T('incomingOrder'), values: h.map((x) => x.incoming), color: '#a855f7', dashed: true },
       ],
     });
     $('#p-ledger').innerHTML = `<thead><tr><th>Wk</th><th>Recv</th><th>Req</th><th>Sent</th><th>Ordered</th><th>Stock</th><th>Owed</th>${c.showSupplyLine ? '<th>On order</th>' : ''}<th>Cost</th></tr></thead><tbody>` +
@@ -925,7 +925,7 @@
     lineChart($('#d-chart'), {
       height: 280,
       series: [
-        { name: `${th.customer} (real demand)`, values: rv.demand.slice(0, weeks), color: '#1e2b24', dashed: true, width: 3 },
+        { name: `${th.customer} (real demand)`, values: rv.demand.slice(0, weeks), color: '#14171a', dashed: true, width: 3 },
         ...rv.roles.map((r, i) => ({ name: `${r.avatar || r.icon} ${r.name}${r.playerName ? ' (' + r.playerName + ')' : ''}`, values: r.history.map((h) => h.order), color: BW.COLORS[i] })),
       ],
     });

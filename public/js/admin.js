@@ -214,7 +214,7 @@
     if (!editing && formFilledFor !== key) { fillForm(g.config); formFilledFor = key; }
     $$('input, select', form).forEach((el) => { el.disabled = locked; });
     $('#settings-lock').textContent = locked ? '🔒 Locked during a round. Use 🔁 New round (or a preset) to change settings.' : 'Changes save automatically';
-    lineChart($('#demand-preview'), { height: 150, series: [{ name: 'Shopper demand per week (players never see this unless shared)', values: g.demand, color: '#f97316', area: true }] });
+    lineChart($('#demand-preview'), { height: 150, series: [{ name: 'Shopper demand per week (players never see this unless shared)', values: g.demand, color: '#1d9bf0', area: true }] });
 
     // Seats
     const total = g.teams.reduce((s, t) => s + t.roles.length, 0);
@@ -343,7 +343,7 @@
       lineChart($('#an-orders'), {
         height: 300, empty: 'Charts fill in as weeks are played.',
         series: weeks ? [
-          { name: `${g.theme.customer} (real demand)`, values: g.demand.slice(0, weeks), color: '#1e2b24', dashed: true, width: 3 },
+          { name: `${g.theme.customer} (real demand)`, values: g.demand.slice(0, weeks), color: '#14171a', dashed: true, width: 3 },
           ...t.roles.map((r, i) => ({ name: `${r.icon} ${r.name}${r.playerName ? ' (' + r.playerName + ')' : r.bot ? ' (🤖)' : ''}`, values: r.history.map((h) => h.order), color: COLORS[i] })),
         ] : [],
       });
@@ -567,12 +567,12 @@
     if (!simCache) { out.innerHTML = ''; return; }
     const labels = { panic: '😱 Panic bots', systems: '🤖 Systems bots', passthrough: '➡️ Pass-through bots' };
     const items = [
-      ...game.teams.filter((t) => t.metrics.weeks).map((t) => ({ label: `👥 Our chain${t.metrics.weeks < game.config.weeks ? ` (${t.metrics.weeks} wks so far)` : ''}`, value: t.metrics.totalCost, color: '#0ea5e9' })),
+      ...game.teams.filter((t) => t.metrics.weeks).map((t) => ({ label: `👥 Our chain${t.metrics.weeks < game.config.weeks ? ` (${t.metrics.weeks} wks so far)` : ''}`, value: t.metrics.totalCost, color: '#8b5cf6' })),
       ...simCache.map((s) => ({ label: labels[s.strategy], value: s.metrics.totalCost, color: s.strategy === 'panic' ? '#e11d48' : s.strategy === 'systems' ? '#22a55a' : '#eab308' })),
     ].sort((a, b) => a.value - b.value);
     out.innerHTML = `<div id="sim-bars"></div><div class="grid two" style="margin-top:.8rem"><div><div class="small muted">😱 Panic bots: orders by role</div><div id="sim-panic"></div></div><div><div class="small muted">🤖 Systems bots: orders by role</div><div id="sim-systems"></div></div></div>`;
     bars($('#sim-bars'), items);
-    const chart = (el, s) => lineChart(el, { height: 180, series: [{ name: 'Demand', values: game.demand.slice(0, s.orders[0].length), color: '#1e2b24', dashed: true }, ...s.orders.map((o, i) => ({ name: game.theme.roles[i].name, values: o, color: COLORS[i] }))] });
+    const chart = (el, s) => lineChart(el, { height: 180, series: [{ name: 'Demand', values: game.demand.slice(0, s.orders[0].length), color: '#14171a', dashed: true }, ...s.orders.map((o, i) => ({ name: game.theme.roles[i].name, values: o, color: COLORS[i] }))] });
     chart($('#sim-panic'), simCache.find((s) => s.strategy === 'panic'));
     chart($('#sim-systems'), simCache.find((s) => s.strategy === 'systems'));
   }
